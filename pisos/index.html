@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pisos Londres</title>
+<link rel="icon" href="../bitacora-app/icons/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#F4F6F5;--surface:#fff;--surface-2:#EBEEEC;--ink:#141A22;--mute:#5B6673;--border:#DCE1DD;--accent:#1F3A5F;--accent-soft:#E3EAF3;
+--ok:#2F6B4C;--ok-soft:#DFEBE3;--no:#8b8f96;--red:#C8371E;
+--room:#1d6fd1;--flat:#7a3fb8;--flex:#1F6F6B;--res:#B07A12;--ref:#6b7280;
+--shadow:0 1px 2px rgba(20,26,34,.06),0 6px 16px -8px rgba(20,26,34,.12);color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#10141A;--surface:#181D25;--surface-2:#1F2530;--ink:#E9EDF1;--mute:#8D97A5;--border:#2A3240;--accent:#87ABD9;--accent-soft:#1E2C40;--ok:#7FC49E;--ok-soft:#1B3226;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+header{background:var(--accent);color:#fff;padding:14px max(3vw,16px);display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+@media(prefers-color-scheme:dark){header{background:#1F3A5F}}
+header h1{margin:0;font-size:clamp(20px,2.6vw,26px);font-weight:700}
+header span{opacity:.85;font-size:13.5px}
+header a{color:#fff;margin-left:auto;font-size:13.5px}
+.wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;padding:12px max(2vw,12px)}
+#map{height:calc(100vh - 90px);min-height:440px;border-radius:12px;border:1px solid var(--border);box-shadow:var(--shadow)}
+.side{display:flex;flex-direction:column;gap:8px;height:calc(100vh - 90px);min-height:440px}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:8px;cursor:pointer;min-height:38px;padding:0 12px}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.filters button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media(prefers-color-scheme:dark){.filters button[aria-pressed=true]{color:#10141A}}
+.count,.save{color:var(--mute);font-size:13px}
+.list{overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)}
+.card.sel{outline:3px solid var(--accent)}
+.card.st-no{opacity:.5}
+.card.st-si{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok),var(--shadow)}
+.top{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.card h3{font-size:15.5px;margin:0;cursor:pointer;line-height:1.3}
+.rank{font-weight:700;font-size:12.5px;background:var(--red);color:#fff;border-radius:6px;padding:1px 7px;flex:none}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:0}
+.kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 10px;margin:8px 0;font-size:12.5px;color:var(--mute)}
+.kv b{display:block;font-size:14.5px;font-weight:600;color:var(--ink);white-space:nowrap}
+.note{font-size:13px;color:var(--mute);margin:4px 0 8px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.acts .si[aria-pressed=true]{background:var(--ok);color:#fff;border-color:var(--ok)}
+.acts .no[aria-pressed=true]{background:var(--no);color:#fff;border-color:var(--no)}
+.acts a{color:var(--accent);font-weight:600;margin-left:auto;padding:6px 2px}
+textarea{width:100%;font:14px "IBM Plex Sans",sans-serif;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--ink);padding:6px 8px;margin-top:8px;resize:vertical;min-height:36px}
+.legend{background:var(--surface);color:var(--ink);padding:8px 10px;border-radius:10px;font:12.5px "IBM Plex Sans",sans-serif;line-height:1.6;box-shadow:var(--shadow)}
+.leaflet-popup-content{font:13.5px/1.45 "IBM Plex Sans",sans-serif}
+.leaflet-popup-content b{font-size:14.5px}
+.office{background:var(--red);color:#fff;border:3px solid #fff;border-radius:7px;width:26px!important;height:26px!important;margin:-13px 0 0 -13px!important;display:grid;place-items:center;font-weight:700;font-size:13px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}#map{height:60vh}.side{height:auto}.list{overflow:visible}}
+@media(max-width:560px){.kv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><h1>Pisos Londres</h1><span>A ≤25 min andando de 11 Grosvenor Place · 18 ene – 18 jul 2027</span><a href="../bitacora-app/">Bitácora</a></header>
+<div class="wrap">
+<div id="map" role="region" aria-label="Mapa de opciones"></div>
+<aside class="side">
+<div class="filters" role="group" aria-label="Filtrar">
+<button data-f="todas" aria-pressed="false">Todas</button>
+<button data-f="si" aria-pressed="false">Preseleccionadas</button>
+<button data-f="pend" aria-pressed="true">Sin decidir</button>
+<button data-f="no" aria-pressed="false">Descartadas</button>
+</div>
+<div class="count" id="count"></div>
+<div class="list" id="list"></div>
+<div class="tools"><button id="copy">Copiar selección para Claude</button><span class="save" id="save"></span></div>
+</aside>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+var D=[
+{id:"eccleston-studio",r:1,t:"Estudio con baño, Eccleston Square",c:"flat",lat:51.4920,lon:-0.1420,p:"1.250 £",pn:"+ luz",w:"15",f:"Sí",m:"6 meses",from:"1 ene",u:"https://www.spareroom.co.uk/flatshare/london/victoria/18507269",n:"Baño y cocinita propios. Exige visita en persona. Agencia (dice sin comisiones)."},
+{id:"studios2let",r:2,t:"Studios2let, Gloucester St (Pimlico)",c:"res",lat:51.4893,lon:-0.1393,p:"1.950 £",pn:"estudio mediano; grande 2.275 £",w:"20-22",f:"Sí",m:"1 mes",from:"Ahora",u:"https://student.studios2let.com/student-accommodation/london/pimlico/",n:"Residencia de estudiantes privada: confirmar si acepta becarios. -300 £ pagando 6 meses."},
+{id:"sw1v-double",r:3,t:"Doble en SW1V, todo incluido",c:"room",lat:51.4908,lon:-0.1385,p:"1.300 £",pn:"gastos incl.",w:"15-20",f:"Sí",m:"Sin mínimo",from:"23 dic",u:"https://www.spareroom.co.uk/flatshare/london/victoria/18257124",n:"Piso de 4. Agencia. Negociar entrada mediados de enero. Ubicación aproximada (solo da SW1V)."},
+{id:"holland-house",r:4,t:"Holland House (LHA), Eccleston Square",c:"res",lat:51.4925,lon:-0.1412,p:"1.230 £",pn:"individual 284 £/sem, con cena y desayuno",w:"15",f:"Sí",m:"Sin contrato",from:"Consultar",u:"https://lhalondon.com/listing/holland-house/",n:"Residencia benéfica para jóvenes que trabajan o hacen prácticas: no pide matrícula. Baño compartido. Individuales sin plazas ahora."},
+{id:"pimlico-3rooms",r:5,t:"3 habitaciones reformadas, Pimlico",c:"room",lat:51.4887,lon:-0.1350,p:"1.256-1.451 £",pn:"todo incl. salvo luz",w:"22-25",f:"Sí",m:"Sin mínimo",from:"5 ene",u:"https://www.spareroom.co.uk/flatshare/london/pimlico/18519588",n:"Pimlico station a 7 min. Agencia. Ubicación aproximada."},
+{id:"winchester-st",t:"1 dormitorio, Winchester St (Spotahome)",c:"flat",lat:51.4898,lon:-0.1432,p:"2.400 £",pn:"gastos incl.",w:"18",f:"Sí",m:"1 mes",from:"Ahora",u:"https://www.spotahome.com/london/for-rent:apartments/1721785",n:"Mejor piso entero por precio."},
+{id:"warwick-way",t:"1 dormitorio, Warwick Way (Rightmove)",c:"flat",lat:51.4917,lon:-0.1428,p:"2.350 £",pn:"sin gastos",w:"18",f:"Sí",m:"4 meses",from:"Ahora",u:"https://www.rightmove.co.uk/properties/94573167",n:"Fully furnished. Disponible ya: difícil que esperen a enero."},
+{id:"vincent-sq",t:"1 dormitorio, Vincent Square (Spotahome)",c:"flat",lat:51.4937,lon:-0.1350,p:"3.221 £",pn:"",w:"22",f:"Sí",m:"3 meses (máx. 6)",from:"16 ene",u:"https://www.spotahome.com/london/for-rent:apartments/1271214",n:"Fechas perfectas, precio alto."},
+{id:"tachbrook",t:"2 dormitorios, Tachbrook St (Spotahome)",c:"flat",lat:51.4902,lon:-0.1368,p:"4.504 £",pn:"gastos incl.",w:"22",f:"Sí",m:"1 mes (máx. 6)",from:"22 ene",u:"https://www.spotahome.com/london/for-rent:apartments/1608843",n:"Solo tiene sentido compartido entre dos."},
+{id:"pimlico-ensuite",t:"Habitación con baño y jardín, Pimlico",c:"room",lat:51.4897,lon:-0.1338,p:"1.550 £",pn:"sin gastos",w:"22-25",f:"No consta",m:"Sin mínimo",from:"Ahora",u:"https://www.spareroom.co.uk/flatshare/london/belgravia/18461452",n:"Compañeras todas chicas. Disponible ya."},
+{id:"victoria-interns",t:"Habitación para becarios, Victoria",c:"room",lat:51.4978,lon:-0.1395,p:"1.430 £",pn:"330 £/sem, todo incl.",w:"12",f:"No consta",m:"Máx. 3 meses",from:"1 ene",u:"https://www.spareroom.co.uk/flatshare/london/victoria/15575687",n:"Casera vive en el piso. Solo cubriría ene-mar."},
+{id:"chelsea-double",t:"Doble 'Chelsea' (Belgravia SW1)",c:"room",lat:51.4900,lon:-0.1520,p:"1.250 £",pn:"+120-150 £ gastos",w:"20",f:"Sí",m:"12 meses",from:"20 ene",u:"https://www.spareroom.co.uk/flatshare/london/belgravia/18489039",n:"Mínimo 12 meses: no encaja salvo que acepten 6. Ubicación aproximada."},
+{id:"bg-lyall-studio",t:"Blueground estudio, Lyall St (Belgravia)",c:"flex",lat:51.4952,lon:-0.1553,p:"Sin precio",pn:"se ve al poner fechas",w:"10",f:"Sí",m:"Mensual flexible",from:"1 ene",u:"https://www.theblueground.com/p/furnished-apartments/lon-1234578p",n:"La opción más cercana. Pide precio para 18 ene-18 jul."},
+{id:"bg-lyall-1bed",t:"Blueground 1 dormitorio, Lyall St",c:"flex",lat:51.4946,lon:-0.1561,p:"Sin precio",pn:"",w:"10",f:"Sí",m:"Mensual flexible",from:"20 ene",u:"https://www.theblueground.com/p/furnished-apartments/lon-1018703p",n:""},
+{id:"bg-pimlico",t:"Blueground 1 dormitorio, St George's Drive",c:"flex",lat:51.4908,lon:-0.1408,p:"Sin precio",pn:"",w:"20",f:"Sí",m:"Mensual flexible",from:"29 ene",u:"https://www.theblueground.com/p/furnished-apartments/lon-1540301p",n:""},
+{id:"cheval",t:"Cheval Phoenix House, Sloane Sq",c:"flex",lat:51.4937,lon:-0.1588,p:"≈7.000 £",pn:"estudio 230 £/noche (28+ noches)",w:"15",f:"Sí",m:"14 noches",from:"Consultar",u:"https://silverdoor.com/cheval-phoenix-house-london-25",n:"Apartamento con servicios. Fuera de presupuesto."},
+{id:"the-july",t:"The July, Vauxhall Bridge Rd",c:"flex",lat:51.4922,lon:-0.1398,p:"≈7.600 £",pn:"estudio desde 251 £/noche",w:"18",f:"Sí",m:"7 noches",from:"Consultar",u:"https://www.checkinapartments.com/apartments/the-july-london-victoria/",n:"Fuera de presupuesto."},
+{id:"vbr-apts",t:"Vauxhall Bridge Road Apartments",c:"flex",lat:51.4937,lon:-0.1418,p:"≈8.150 £",pn:"desde 268 £/noche",w:"18",f:"Sí",m:"14 noches",from:"Consultar",u:"https://www.checkinapartments.com/apartments/vauxhall-bridge-road-apartments-london/",n:"Fuera de presupuesto."},
+{id:"dolphin",t:"Dolphin Square, Pimlico",c:"flex",lat:51.4866,lon:-0.1365,p:"≈4.550 £",pn:"1 dorm. 1.050 £/sem",w:"28-30",f:"Sí",m:"1 semana",from:"Consultar",u:"https://www.dolphinsquare.co.uk/serviced-apartments",n:"Gimnasio y piscina. Algo fuera del radio."},
+{id:"westminster-res",t:"Westminster Residence (Lambeth)",c:"ref",lat:51.4958,lon:-0.1112,p:"≈2.430 £",pn:"560 £/sem",w:"≈35",f:"Sí",m:"34 semanas",from:"2 ene",u:"https://uniacco.com/uk/london/westminster-residence",n:"Residencia de estudiantes. Contrato hasta agosto. Fuera de radio."},
+{id:"iq-vega",t:"iQ Vega (Vauxhall)",c:"ref",lat:51.4833,lon:-0.1262,p:"—",pn:"no revisado aquí",w:"≈40",f:"Sí",m:"Curso",from:"—",u:"",n:"Solo como referencia de lo que estabas mirando. Exige ser estudiante."}
+];
+var SEED={"st": {"bg-lyall-1bed": "no", "bg-lyall-studio": "no", "cheval": "no", "dolphin": "no", "tachbrook": "no", "the-july": "no", "vbr-apts": "no", "victoria-interns": "no", "vincent-sq": "no", "warwick-way": "no", "westminster-res": "no", "winchester-st": "no"}, "notes": {"eccleston-studio": "Mensaje enviado al casero"}};
+var COL={room:"#1d6fd1",flat:"#7a3fb8",flex:"#1F6F6B",res:"#B07A12",ref:"#6b7280"};
+var OFF=[51.5010,-0.1497];
+var KEY="pisosLondres.v1";
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var st={},notes={},filt="pend",sel=null;
+try{var sv=JSON.parse(localStorage.getItem(KEY)||"null");if(sv){st=sv.st||{};notes=sv.notes||{}}else{st=SEED.st;notes=SEED.notes}}catch(e){st=SEED.st;notes=SEED.notes}
+var saveEl=document.getElementById("save");
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({st:st,notes:notes,at:new Date().toLocaleString("es-ES")}));saveEl.textContent="Guardado en este dispositivo."}catch(e){saveEl.textContent="No se pudo guardar."}}
+var map=L.map("map",{zoomControl:true}).setView([51.4955,-0.1440],14);
+L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{maxZoom:19,subdomains:"abcd",attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map);
+L.circle(OFF,{radius:1700,color:"#C8371E",weight:2,dashArray:"8 6",fillOpacity:.04}).addTo(map).bindTooltip("≈25 min andando");
+L.circle(OFF,{radius:1000,color:"#C8371E",weight:1.5,dashArray:"4 5",fill:false,opacity:.7}).addTo(map).bindTooltip("≈15 min andando");
+L.marker(OFF,{icon:L.divIcon({className:"office",html:"O",iconSize:[26,26]}),zIndexOffset:1000}).addTo(map).bindPopup("<b>Oficina</b><br>11 Grosvenor Place, SW1X 7HH");
+var lg=L.control({position:"bottomleft"});
+lg.onAdd=function(){var d=L.DomUtil.create("div","legend");d.innerHTML='<span class="dot" style="background:#1d6fd1"></span>Habitación<br><span class="dot" style="background:#7a3fb8"></span>Estudio o piso entero<br><span class="dot" style="background:#1F6F6B"></span>Flex / con servicios<br><span class="dot" style="background:#B07A12"></span>Residencia<br><span class="dot" style="background:#6b7280"></span>Referencia<br><span style="color:var(--mute)">Anillos: ≈15 y ≈25 min</span>';return d};lg.addTo(map);
+var mk={};
+function popup(o){return "<b>"+esc(o.t)+"</b><br>"+esc(o.p)+" / mes · "+esc(o.w)+" min andando<br>Amueblado: "+esc(o.f)+" · Mín.: "+esc(o.m)+"<br>Desde: "+esc(o.from)+(o.u?'<br><a href="'+esc(o.u)+'" target="_blank" rel="noopener">Ver anuncio</a>':"")}
+function styleOf(o){var s=st[o.id];return{radius:o.r?11:8,color:s==="si"?"#2F6B4C":"#fff",weight:s==="si"?4:2,fillColor:s==="no"?"#9aa0a6":COL[o.c],fillOpacity:s==="no"?.45:.95,opacity:s==="no"?.5:1}}
+D.forEach(function(o){var m=L.circleMarker([o.lat,o.lon],styleOf(o)).addTo(map).bindPopup(popup(o));if(o.r)m.bindTooltip(String(o.r),{permanent:true,direction:"center",className:"",opacity:.9});m.on("click",function(){pick(o.id,true)});mk[o.id]=m});
+function restyle(){D.forEach(function(o){mk[o.id].setStyle(styleOf(o))})}
+var list=document.getElementById("list");
+function counts(){var n=0,m=0;D.forEach(function(o){if(st[o.id]==="si")n++;if(st[o.id]==="no")m++});document.getElementById("count").textContent=D.length+" opciones · "+n+" preseleccionadas · "+m+" descartadas · "+(D.length-n-m)+" sin decidir"}
+function render(){counts();
+var items=D.filter(function(o){var s=st[o.id];return filt==="todas"||(filt==="si"&&s==="si")||(filt==="no"&&s==="no")||(filt==="pend"&&!s)});
+list.innerHTML=items.length?items.map(function(o){var s=st[o.id]||"";return '<article class="card st-'+s+(sel===o.id?" sel":"")+'" id="c-'+o.id+'">'+
+'<div class="top"><h3 data-go="'+o.id+'"><span class="dot" style="background:'+COL[o.c]+'"></span>'+esc(o.t)+'</h3>'+(o.r?'<span class="rank">Top '+o.r+'</span>':"")+'</div>'+
+'<div class="kv"><span>Precio/mes<b>'+esc(o.p)+'</b></span><span>Andando<b>'+esc(o.w)+' min</b></span><span>Amueblado<b>'+esc(o.f)+'</b></span><span>Mín. estancia<b>'+esc(o.m)+'</b></span></div>'+
+'<div class="note">'+(o.pn?esc(o.pn)+" · ":"")+"Desde: "+esc(o.from)+(o.n?" · "+esc(o.n):"")+'</div>'+
+'<div class="acts"><button class="si" data-s="si" data-id="'+o.id+'" aria-pressed="'+(s==="si")+'">Preseleccionar</button><button class="no" data-s="no" data-id="'+o.id+'" aria-pressed="'+(s==="no")+'">Descartar</button>'+(o.u?'<a href="'+esc(o.u)+'" target="_blank" rel="noopener">Ver anuncio</a>':"")+'</div>'+
+'<textarea data-n="'+o.id+'" placeholder="Notas (p. ej. escrito al casero el 7 dic)" aria-label="Notas">'+esc(notes[o.id]||"")+'</textarea></article>'}).join(""):'<p class="note">Nada en este filtro.</p>'}
+function pick(id,fromMap){sel=id;var o=D.filter(function(x){return x.id===id})[0];
+if(fromMap){if(st[id]&&filt!=="todas"&&filt!==st[id]){}render();var c=document.getElementById("c-"+id);if(c)c.scrollIntoView({block:"nearest",behavior:"smooth"})}
+else{render();map.setView([o.lat,o.lon],Math.max(map.getZoom(),15));mk[id].openPopup()}}
+list.addEventListener("click",function(e){var b=e.target.closest("button[data-s]");if(b){var id=b.getAttribute("data-id"),v=b.getAttribute("data-s");if(st[id]===v)delete st[id];else st[id]=v;persist();restyle();render();return}var h=e.target.closest("[data-go]");if(h)pick(h.getAttribute("data-go"),false)});
+var nt;list.addEventListener("input",function(e){var t=e.target.closest("textarea[data-n]");if(!t)return;notes[t.getAttribute("data-n")]=t.value;clearTimeout(nt);nt=setTimeout(persist,600)});
+var fb=document.querySelectorAll(".filters button");Array.prototype.forEach.call(fb,function(b){b.onclick=function(){filt=b.getAttribute("data-f");Array.prototype.forEach.call(fb,function(x){x.setAttribute("aria-pressed",x===b)});render()}});
+document.getElementById("copy").onclick=function(){var lines=D.map(function(o){var s=st[o.id]==="si"?"PRESELECCIONADA":st[o.id]==="no"?"descartada":"sin decidir";return "- "+o.t+": "+s+(notes[o.id]?" · nota: "+notes[o.id]:"")});var txt="Mi selección de pisos:\n"+lines.join("\n");
+(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){saveEl.textContent="Copiado. Pégamelo en el chat."},function(){saveEl.textContent="No se pudo copiar."})};
+saveEl.textContent=localStorage.getItem(KEY)?"Guardado en este dispositivo.":"Cargada tu selección del 6 dic.";
+render();
+})();
+</script>
+</body>
+</html>
