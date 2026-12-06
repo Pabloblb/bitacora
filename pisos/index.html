@@ -57,7 +57,7 @@ textarea{width:100%;font:14px "IBM Plex Sans",sans-serif;border:1px solid var(--
 </style>
 </head>
 <body>
-<header><h1>Pisos Londres</h1><span>A ≤25 min andando de 11 Grosvenor Place · 18 ene – 18 jul 2027</span><a href="../bitacora-app/">Bitácora</a></header>
+<header><h1>Pisos Londres</h1><span>A ≤25 min andando de 11 Grosvenor Place (y residencias a ~20 min en metro) · 18 ene – 18 jul 2027</span><a href="../bitacora-app/">Bitácora</a></header>
 <div class="wrap">
 <div id="map" role="region" aria-label="Mapa de opciones"></div>
 <aside class="side">
@@ -95,8 +95,13 @@ var D=[
 {id:"the-july",t:"The July, Vauxhall Bridge Rd",c:"flex",lat:51.4922,lon:-0.1398,p:"≈7.600 £",pn:"estudio desde 251 £/noche",w:"18",f:"Sí",m:"7 noches",from:"Consultar",u:"https://www.checkinapartments.com/apartments/the-july-london-victoria/",n:"Fuera de presupuesto."},
 {id:"vbr-apts",t:"Vauxhall Bridge Road Apartments",c:"flex",lat:51.4937,lon:-0.1418,p:"≈8.150 £",pn:"desde 268 £/noche",w:"18",f:"Sí",m:"14 noches",from:"Consultar",u:"https://www.checkinapartments.com/apartments/vauxhall-bridge-road-apartments-london/",n:"Fuera de presupuesto."},
 {id:"dolphin",t:"Dolphin Square, Pimlico",c:"flex",lat:51.4866,lon:-0.1365,p:"≈4.550 £",pn:"1 dorm. 1.050 £/sem",w:"28-30",f:"Sí",m:"1 semana",from:"Consultar",u:"https://www.dolphinsquare.co.uk/serviced-apartments",n:"Gimnasio y piscina. Algo fuera del radio."},
+{id:"urbanest-victoria",t:"urbanest Victoria, Thirleby Rd",c:"res",lat:51.4960,lon:-0.1395,p:"≈1.495-2.000 £",pn:"345-461 £/sem, gastos incl.",w:"18-20",f:"Sí",m:"Consultar estancia corta",from:"Agotado 26/27",u:"https://accommodationforstudents.com/student-hall/3803-urbanest-victoria-london",n:"Residencia de estudiantes. Curso agotado, pero urbanest ofrece estancias cortas: preguntar por ene-jul."},
+{id:"louise-house",t:"Louise House, Medway St (Westminster)",c:"res",lat:51.4955,lon:-0.1320,p:"≈1.320 £",pn:"desde 305 £/sem, todo incluido",w:"≈25",f:"Sí",m:"2 semanas",from:"Consultar",u:"https://londonist.co.uk/student-accommodation/london/residences/louise-house",n:"Residencia de estudiantes. Estancias de 13-24 o 25-36 semanas. Las más baratas tienen baño compartido."},
+{id:"spring-mews",t:"Spring Mews (Vauxhall) · metro",c:"res",lat:51.4880,lon:-0.1220,p:"≈1.800 £",pn:"desde 415 £/sem, todo incluido",w:"≈35 (≈20 en metro)",f:"Sí",m:"2 semanas",from:"Consultar",u:"https://www.londonist.co.uk/student-accommodation/london/residences/spring-mews",n:"Residencia de estudiantes con baño propio. Vauxhall a Victoria: 2 paradas de Victoria line."},
+{id:"the-hub",t:"The Hub, South Lambeth Rd · metro",c:"res",lat:51.4845,lon:-0.1232,p:"≈1.650-1.820 £",pn:"380-420 £/sem, gastos incl.",w:"≈38 (≈22 en metro)",f:"Sí",m:"45-51 semanas",from:"Solo sept.",u:"https://www.mystudenthalls.com/student-accommodation/london/the-hub-london/",n:"Solo contratos de curso completo desde septiembre: no encaja salvo excepción."},
+{id:"lightfoot",t:"Chelsea Lightfoot Hall, Manresa Rd · bus",c:"res",lat:51.4875,lon:-0.1700,p:"≈1.860 £",pn:"desde 430 £/sem",w:"≈35 (≈25 en bus)",f:"Sí",m:"Consultar",from:"Agotado",u:"https://www.casita.com/student-accommodation/958-lightfoot-hall-londonnest-london-uk",n:"Estudios con baño. Agotado y orientado a visados de estudiante: poco probable."},
 {id:"westminster-res",t:"Westminster Residence (Lambeth)",c:"ref",lat:51.4958,lon:-0.1112,p:"≈2.430 £",pn:"560 £/sem",w:"≈35",f:"Sí",m:"34 semanas",from:"2 ene",u:"https://uniacco.com/uk/london/westminster-residence",n:"Residencia de estudiantes. Contrato hasta agosto. Fuera de radio."},
-{id:"iq-vega",t:"iQ Vega (Vauxhall)",c:"ref",lat:51.4833,lon:-0.1262,p:"—",pn:"no revisado aquí",w:"≈40",f:"Sí",m:"Curso",from:"—",u:"",n:"Solo como referencia de lo que estabas mirando. Exige ser estudiante."}
+{id:"iq-vega",t:"iQ Vega (Vauxhall) · metro",c:"res",lat:51.4830,lon:-0.1245,p:"≈1.540-1.710 £",pn:"355-395 £/sem según University Living",w:"≈40 (≈22 en metro)",f:"Sí",m:"Curso completo",from:"Sin fechas de enero",u:"https://www.iqstudentaccommodation.com/london/vega",n:"No publica contratos desde enero: hay que preguntar (vega@iqstudentaccommodation.com). Ya no aparece en Accommodation for Students."}
 ];
 var SEED={"st": {"bg-lyall-1bed": "no", "bg-lyall-studio": "no", "cheval": "no", "dolphin": "no", "tachbrook": "no", "the-july": "no", "vbr-apts": "no", "victoria-interns": "no", "vincent-sq": "no", "warwick-way": "no", "westminster-res": "no", "winchester-st": "no"}, "notes": {"eccleston-studio": "Mensaje enviado al casero"}};
 var COL={room:"#1d6fd1",flat:"#7a3fb8",flex:"#1F6F6B",res:"#B07A12",ref:"#6b7280"};
