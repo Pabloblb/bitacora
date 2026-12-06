@@ -125,7 +125,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp
 var st={},notes={},filt="pend",sel=null;
 try{var sv=JSON.parse(localStorage.getItem(KEY)||"null");if(sv){st=sv.st||{};notes=sv.notes||{}}else{st=SEED.st;notes=SEED.notes}}catch(e){st=SEED.st;notes=SEED.notes}
 var saveEl=document.getElementById("save");
-try{var ap=JSON.parse(localStorage.getItem(KEY+".auto3")||"[]");D.forEach(function(o){if(o.disp==="no"&&ap.indexOf(o.id)<0){st[o.id]="no";ap.push(o.id)}});localStorage.setItem(KEY+".auto3",JSON.stringify(ap));localStorage.setItem(KEY,JSON.stringify({st:st,notes:notes}))}catch(e){}
+try{var ap=JSON.parse(localStorage.getItem(KEY+".auto4")||"[]");D.forEach(function(o){if((o.disp==="no"||o.wm>40)&&ap.indexOf(o.id)<0){st[o.id]="no";ap.push(o.id)}});localStorage.setItem(KEY+".auto4",JSON.stringify(ap));localStorage.setItem(KEY,JSON.stringify({st:st,notes:notes}))}catch(e){}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify({st:st,notes:notes,at:new Date().toLocaleString("es-ES")}));saveEl.textContent="Guardado en este dispositivo."}catch(e){saveEl.textContent="No se pudo guardar."}}
 var map=L.map("map",{zoomControl:true}).setView([51.4975,-0.1500],13);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
@@ -148,7 +148,7 @@ function render(){counts();
 var items=D.filter(function(o){var s=st[o.id];return filt==="todas"||(filt==="si"&&s==="si")||(filt==="no"&&s==="no")||(filt==="pend"&&!s)});
 list.innerHTML=items.length?items.map(function(o){var s=st[o.id]||"";return '<article class="card st-'+s+(sel===o.id?" sel":"")+'" id="c-'+o.id+'">'+
 '<div class="top"><h3 data-go="'+o.id+'"><span class="dot" style="background:'+COL[o.c]+'"></span>'+esc(o.t)+'</h3>'+(o.r?'<span class="rank">Top '+o.r+'</span>':"")+(o.disp?'<span class="disp d'+(o.disp==="?"?"q":o.disp)+'">'+(o.disp==="si"?"Disponible":o.disp==="no"?"Sin plazas":"Preguntar")+'</span>':"")+'</div>'+
-'<div class="kv"><span>Precio/mes<b>'+esc(o.p)+'</b></span><span>Andando<b>'+esc(o.w)+' min'+(o.wm>25?'<span class="over">+25</span>':'')+'</b></span><span>Amueblado<b>'+esc(o.f)+'</b></span><span>Mín. estancia<b>'+esc(o.m)+'</b></span></div>'+
+'<div class="kv"><span>Precio/mes<b>'+esc(o.p)+'</b></span><span>Andando<b>'+esc(o.w)+' min'+(o.wm>40?'<span class="over">+40</span>':o.wm>25?'<span class="over">+25</span>':'')+'</b></span><span>Amueblado<b>'+esc(o.f)+'</b></span><span>Mín. estancia<b>'+esc(o.m)+'</b></span></div>'+
 '<div class="note">'+(o.pn?esc(o.pn)+" · ":"")+"Desde: "+esc(o.from)+(o.n?" · "+esc(o.n):"")+(o.ap?" · Ubicación aproximada.":"")+(o.dn?" · Disponibilidad: "+esc(o.dn):"")+'</div>'+
 '<div class="acts"><button class="si" data-s="si" data-id="'+o.id+'" aria-pressed="'+(s==="si")+'">Preseleccionar</button><button class="no" data-s="no" data-id="'+o.id+'" aria-pressed="'+(s==="no")+'">Descartar</button>'+(o.u?'<a href="'+esc(o.u)+'" target="_blank" rel="noopener">Ver anuncio</a>':"")+'</div>'+
 '<textarea data-n="'+o.id+'" placeholder="Notas (p. ej. escrito al casero el 7 dic)" aria-label="Notas">'+esc(notes[o.id]||"")+'</textarea></article>'}).join(""):'<p class="note">Nada en este filtro.</p>'}
