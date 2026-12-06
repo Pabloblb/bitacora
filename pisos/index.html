@@ -108,7 +108,7 @@ try{var sv=JSON.parse(localStorage.getItem(KEY)||"null");if(sv){st=sv.st||{};not
 var saveEl=document.getElementById("save");
 function persist(){try{localStorage.setItem(KEY,JSON.stringify({st:st,notes:notes,at:new Date().toLocaleString("es-ES")}));saveEl.textContent="Guardado en este dispositivo."}catch(e){saveEl.textContent="No se pudo guardar."}}
 var map=L.map("map",{zoomControl:true}).setView([51.4955,-0.1440],14);
-L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{maxZoom:19,subdomains:"abcd",attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
 L.circle(OFF,{radius:1700,color:"#C8371E",weight:2,dashArray:"8 6",fillOpacity:.04}).addTo(map).bindTooltip("≈25 min andando");
 L.circle(OFF,{radius:1000,color:"#C8371E",weight:1.5,dashArray:"4 5",fill:false,opacity:.7}).addTo(map).bindTooltip("≈15 min andando");
 L.marker(OFF,{icon:L.divIcon({className:"office",html:"O",iconSize:[26,26]}),zIndexOffset:1000}).addTo(map).bindPopup("<b>Oficina</b><br>11 Grosvenor Place, SW1X 7HH");
