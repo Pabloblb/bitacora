@@ -56,6 +56,7 @@ textarea{width:100%;font:14px "IBM Plex Sans",sans-serif;border:1px solid var(--
 .tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 @media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}#map{height:60vh}.side{height:auto}.list{overflow:visible}}
 @media(max-width:560px){.kv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fm{font-size:13px;margin:6px 0 2px;color:#1F3A5F}
 </style>
 </head>
 <body>
@@ -117,6 +118,8 @@ var D=[
 {id:"westminster-res",disp:"no",dn:"Más de 2.000 £/mes.",t:"Westminster Residence (Lambeth)",c:"ref",lat:51.49567,lon:-0.11612,p:"≈2.430 £",pn:"560 £/sem",w:"40",wm:40,ap:false,f:"Sí",m:"34 semanas",from:"2 ene",u:"https://uniacco.com/uk/london/westminster-residence",n:"Residencia de estudiantes. Contrato hasta agosto. Fuera de radio."},
 {id:"iq-vega",disp:"no",dn:"Solo contratos de 44-51 semanas desde septiembre.",t:"iQ Vega (Vauxhall) · metro",c:"res",lat:51.48261,lon:-0.12578,p:"≈1.540-1.710 £",pn:"355-395 £/sem según University Living",w:"42 (≈22 en metro)",wm:42,ap:false,f:"Sí",m:"Curso completo",from:"Sin fechas de enero",u:"https://www.iqstudentaccommodation.com/london/vega",n:"No publica contratos desde enero: hay que preguntar (vega@iqstudentaccommodation.com). Ya no aparece en Accommodation for Students."}
 ];
+var FM={"eccleston-studio":"Ninguno: estudio para ti solo","sw1v-double":"3: 1 chica y 2 chicos. Edad y ocupación sin indicar","pimlico-3rooms":"Piso de 3 habitaciones con más gente. Número, edad y sexo sin indicar: preguntar","pimlico-ensuite":"2 chicas. Edad y ocupación sin indicar","victoria-interns":"2 profesionales británicos: 1 chica y 1 chico","chelsea-double":"2 chicas de 28-29 años, profesionales","wm-double":"3 chicos italianos de 26-28 años, profesionales","bigben-doubles":"2 chicos de 24 años, profesionales","sw1p-345":"La casera vive en el piso (británica, profesional). Nadie más","vbr-townhouse":"2 profesionales británicos de 25-40 años: 1 chica y 1 chico","victoria-ds":"2 profesionales de 21-24 años: 1 chica y 1 chico","churchill":"3 chicas de 18-30 años"};
+function fmOf(o){return FM[o.id]||(o.c==="flat"||o.c==="flex"?"Ninguno: piso o estudio para ti solo":/holland|halpin|belvedere/.test(o.id)?"Residencia LHA: habitación propia, comedor y zonas comunes con estudiantes y jóvenes en prácticas":o.c==="res"||o.c==="ref"?"Residencia: habitación o estudio propio, zonas comunes con otros estudiantes":"Sin indicar")}
 var SEED={"st": {"bg-lyall-1bed": "no", "bg-lyall-studio": "no", "cheval": "no", "dolphin": "no", "tachbrook": "no", "the-july": "no", "vbr-apts": "no", "victoria-interns": "no", "vincent-sq": "no", "warwick-way": "no", "westminster-res": "no", "winchester-st": "no"}, "notes": {"eccleston-studio": "Mensaje enviado al casero"}};
 var COL={room:"#1d6fd1",flat:"#7a3fb8",flex:"#1F6F6B",res:"#B07A12",ref:"#6b7280"};
 var OFF=[51.50082,-0.15059];
@@ -125,7 +128,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp
 var st={},notes={},filt="pend",sel=null;
 try{var sv=JSON.parse(localStorage.getItem(KEY)||"null");if(sv){st=sv.st||{};notes=sv.notes||{}}else{st=SEED.st;notes=SEED.notes}}catch(e){st=SEED.st;notes=SEED.notes}
 var saveEl=document.getElementById("save");
-try{var ap=JSON.parse(localStorage.getItem(KEY+".auto4")||"[]");D.forEach(function(o){if((o.disp==="no"||o.wm>40)&&ap.indexOf(o.id)<0){st[o.id]="no";ap.push(o.id)}});localStorage.setItem(KEY+".auto4",JSON.stringify(ap));localStorage.setItem(KEY,JSON.stringify({st:st,notes:notes}))}catch(e){}
+try{var ap=JSON.parse(localStorage.getItem(KEY+".auto4")||"[]");D.forEach(function(o){if((o.disp==="no"||o.wm>40||o.id==="sw1p-345")&&ap.indexOf(o.id)<0){st[o.id]="no";ap.push(o.id)}});localStorage.setItem(KEY+".auto4",JSON.stringify(ap));localStorage.setItem(KEY,JSON.stringify({st:st,notes:notes}))}catch(e){}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify({st:st,notes:notes,at:new Date().toLocaleString("es-ES")}));saveEl.textContent="Guardado en este dispositivo."}catch(e){saveEl.textContent="No se pudo guardar."}}
 var map=L.map("map",{zoomControl:true}).setView([51.4975,-0.1500],13);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
@@ -138,7 +141,7 @@ L.marker(OFF,{icon:L.divIcon({className:"office",html:"O",iconSize:[26,26]}),zIn
 var lg=L.control({position:"bottomleft"});
 lg.onAdd=function(){var d=L.DomUtil.create("div","legend");d.innerHTML='<span class="dot" style="background:#1d6fd1"></span>Habitación<br><span class="dot" style="background:#7a3fb8"></span>Estudio o piso entero<br><span class="dot" style="background:#1F6F6B"></span>Flex / con servicios<br><span class="dot" style="background:#B07A12"></span>Residencia<br><span class="dot" style="background:#6b7280"></span>Referencia<br><span style="color:var(--mute)">Zonas: 15, 25 y 40 min a pie (ruta real)</span>';return d};lg.addTo(map);
 var mk={};
-function popup(o){return "<b>"+esc(o.t)+"</b><br>"+esc(o.p)+" / mes · "+esc(o.w)+" min andando<br>Amueblado: "+esc(o.f)+" · Mín.: "+esc(o.m)+"<br>Desde: "+esc(o.from)+(o.u?'<br><a href="'+esc(o.u)+'" target="_blank" rel="noopener">Ver anuncio</a>':"")}
+function popup(o){return "<b>"+esc(o.t)+"</b><br>"+esc(o.p)+" / mes · "+esc(o.w)+" min andando<br>Amueblado: "+esc(o.f)+" · Mín.: "+esc(o.m)+"<br>Compañeros: "+esc(fmOf(o))+"<br>Desde: "+esc(o.from)+(o.u?'<br><a href="'+esc(o.u)+'" target="_blank" rel="noopener">Ver anuncio</a>':"")}
 function styleOf(o){var s=st[o.id];return{radius:o.r?11:8,color:s==="si"?"#2F6B4C":"#fff",weight:s==="si"?4:2,fillColor:s==="no"?"#9aa0a6":COL[o.c],fillOpacity:s==="no"?.45:.95,opacity:s==="no"?.5:1}}
 D.forEach(function(o){var m=L.circleMarker([o.lat,o.lon],styleOf(o)).addTo(map).bindPopup(popup(o));if(o.r)m.bindTooltip(String(o.r),{permanent:true,direction:"center",className:"",opacity:.9});m.on("click",function(){pick(o.id,true)});mk[o.id]=m});
 function restyle(){D.forEach(function(o){mk[o.id].setStyle(styleOf(o))})}
@@ -149,7 +152,7 @@ var items=D.filter(function(o){var s=st[o.id];return filt==="todas"||(filt==="si
 list.innerHTML=items.length?items.map(function(o){var s=st[o.id]||"";return '<article class="card st-'+s+(sel===o.id?" sel":"")+'" id="c-'+o.id+'">'+
 '<div class="top"><h3 data-go="'+o.id+'"><span class="dot" style="background:'+COL[o.c]+'"></span>'+esc(o.t)+'</h3>'+(o.r?'<span class="rank">Top '+o.r+'</span>':"")+(o.disp?'<span class="disp d'+(o.disp==="?"?"q":o.disp)+'">'+(o.disp==="si"?"Disponible":o.disp==="no"?"Sin plazas":"Preguntar")+'</span>':"")+'</div>'+
 '<div class="kv"><span>Precio/mes<b>'+esc(o.p)+'</b></span><span>Andando<b>'+esc(o.w)+' min'+(o.wm>40?'<span class="over">+40</span>':o.wm>25?'<span class="over">+25</span>':'')+'</b></span><span>Amueblado<b>'+esc(o.f)+'</b></span><span>Mín. estancia<b>'+esc(o.m)+'</b></span></div>'+
-'<div class="note">'+(o.pn?esc(o.pn)+" · ":"")+"Desde: "+esc(o.from)+(o.n?" · "+esc(o.n):"")+(o.ap?" · Ubicación aproximada.":"")+(o.dn?" · Disponibilidad: "+esc(o.dn):"")+'</div>'+
+'<div class="fm"><b>Compañeros de piso:</b> '+esc(fmOf(o))+'</div>'+'<div class="note">'+(o.pn?esc(o.pn)+" · ":"")+"Desde: "+esc(o.from)+(o.n?" · "+esc(o.n):"")+(o.ap?" · Ubicación aproximada.":"")+(o.dn?" · Disponibilidad: "+esc(o.dn):"")+'</div>'+
 '<div class="acts"><button class="si" data-s="si" data-id="'+o.id+'" aria-pressed="'+(s==="si")+'">Preseleccionar</button><button class="no" data-s="no" data-id="'+o.id+'" aria-pressed="'+(s==="no")+'">Descartar</button>'+(o.u?'<a href="'+esc(o.u)+'" target="_blank" rel="noopener">Ver anuncio</a>':"")+'</div>'+
 '<textarea data-n="'+o.id+'" placeholder="Notas (p. ej. escrito al casero el 7 dic)" aria-label="Notas">'+esc(notes[o.id]||"")+'</textarea></article>'}).join(""):'<p class="note">Nada en este filtro.</p>'}
 function pick(id,fromMap){sel=id;var o=D.filter(function(x){return x.id===id})[0];
