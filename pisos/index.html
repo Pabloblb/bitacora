@@ -86,7 +86,7 @@ var FM={"pimlico-ensuite":"2 chicas británicas, jóvenes profesionales (una se 
 var BA={"pimlico-ensuite":["si","Propio: habitación en suite"]};
 function baOf(o){if(BA[o.id])return BA[o.id];if(o.c==="flat"||o.c==="flex")return["si","Propio (estudio o piso entero)"];if(o.c==="res"||o.c==="ref")return["si","Propio (estudio o habitación en suite)"];return["?","Por confirmar"]}
 function fmOf(o){return FM[o.id]||(o.c==="flat"||o.c==="flex"?"Ninguno: piso o estudio para ti solo":/holland|halpin|belvedere/.test(o.id)?"Residencia LHA: habitación propia, comedor y zonas comunes con estudiantes y jóvenes en prácticas":o.c==="res"||o.c==="ref"?"Residencia: habitación o estudio propio, zonas comunes con otros estudiantes":"Sin indicar")}
-var SEED={"st":{},"notes":{}};
+var SEED={"st":{"pimlico-ensuite":"si"},"notes":{}};
 var COL={room:"#1d6fd1",flat:"#7a3fb8",flex:"#1F6F6B",res:"#B07A12",ref:"#6b7280"};
 var OFF=[51.50082,-0.15059];
 var KEY="pisosLondres.v1";
@@ -96,6 +96,7 @@ try{var sv=JSON.parse(localStorage.getItem(KEY)||"null");if(sv){st=sv.st||{};not
 var saveEl=document.getElementById("save");
 try{var ap=JSON.parse(localStorage.getItem(KEY+".auto4")||"[]");D.forEach(function(o){if((o.disp==="no"||o.wm>40||o.id==="sw1p-345")&&ap.indexOf(o.id)<0){st[o.id]="no";ap.push(o.id)}});localStorage.setItem(KEY+".auto4",JSON.stringify(ap));localStorage.setItem(KEY,JSON.stringify({st:st,notes:notes}))}catch(e){}
 try{var ap5=JSON.parse(localStorage.getItem(KEY+".auto5")||"[]");D.forEach(function(o){if(baOf(o)[0]==="no"&&ap5.indexOf(o.id)<0){st[o.id]="no";ap5.push(o.id)}});localStorage.setItem(KEY+".auto5",JSON.stringify(ap5));localStorage.setItem(KEY,JSON.stringify({st:st,notes:notes}))}catch(e){}
+try{if(!localStorage.getItem(KEY+".pre1")){st["pimlico-ensuite"]="si";localStorage.setItem(KEY+".pre1","1");localStorage.setItem(KEY,JSON.stringify({st:st,notes:notes}))}}catch(e){}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify({st:st,notes:notes,at:new Date().toLocaleString("es-ES")}));saveEl.textContent="Guardado en este dispositivo."}catch(e){saveEl.textContent="No se pudo guardar."}}
 var map=L.map("map",{zoomControl:true}).setView([51.4975,-0.1500],13);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
