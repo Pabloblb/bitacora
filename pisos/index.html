@@ -106,12 +106,14 @@ L.polygon(ISO["25"],{color:"#C8371E",weight:2,dashArray:"8 6",fillOpacity:.05}).
 L.polygon(ISO["15"],{color:"#C8371E",weight:1.5,dashArray:"4 5",fillOpacity:.04}).addTo(map).bindTooltip("15 min andando (ruta real)");
 L.marker(OFF,{icon:L.divIcon({className:"office",html:"O",iconSize:[26,26]}),zIndexOffset:1000}).addTo(map).bindPopup("<b>Oficina</b><br>11 Grosvenor Place, SW1X 7HH");
 var lg=L.control({position:"bottomleft"});
-lg.onAdd=function(){var d=L.DomUtil.create("div","legend");d.innerHTML='<span class="dot" style="background:#1d6fd1"></span>Habitación<br><span class="dot" style="background:#7a3fb8"></span>Estudio o piso entero<br><span class="dot" style="background:#1F6F6B"></span>Flex / con servicios<br><span class="dot" style="background:#B07A12"></span>Residencia<br><span class="dot" style="background:#6b7280"></span>Referencia<br><span style="color:var(--mute)">Zonas: 15, 25 y 40 min a pie (ruta real)</span>';return d};lg.addTo(map);
+lg.onAdd=function(){var d=L.DomUtil.create("div","legend");d.innerHTML='<span class="dot" style="background:#1d6fd1"></span>Habitación<br><span class="dot" style="background:#7a3fb8"></span>Estudio o piso entero<br><span class="dot" style="background:#1F6F6B"></span>Flex / con servicios<br><span class="dot" style="background:#B07A12"></span>Residencia<br><span class="dot" style="background:#6b7280"></span>Referencia<br><span style="color:var(--mute)">Zonas: 15, 25 y 40 min a pie (ruta real)<br>Las opciones sin decidir no salen en el mapa</span>';return d};lg.addTo(map);
 var mk={};
 function popup(o){return "<b>"+esc(o.t)+"</b><br>"+esc(o.p)+" / mes · "+esc(o.w)+" min andando<br>Amueblado: "+esc(o.f)+" · Mín.: "+esc(o.m)+"<br>Compañeros: "+esc(fmOf(o))+"<br>Desde: "+esc(o.from)+(o.u?'<br><a href="'+esc(o.u)+'" target="_blank" rel="noopener">Ver anuncio</a>':"")}
 function styleOf(o){var s=st[o.id];return{radius:o.r?11:8,color:s==="si"?"#2F6B4C":"#fff",weight:s==="si"?4:2,fillColor:s==="no"?"#9aa0a6":COL[o.c],fillOpacity:s==="no"?.45:.95,opacity:s==="no"?.5:1}}
 D.forEach(function(o){var m=L.circleMarker([o.lat,o.lon],styleOf(o)).addTo(map).bindPopup(popup(o));if(o.r)m.bindTooltip(String(o.r),{permanent:true,direction:"center",className:"",opacity:.9});m.on("click",function(){pick(o.id,true)});mk[o.id]=m});
-function restyle(){D.forEach(function(o){mk[o.id].setStyle(styleOf(o))})}
+function vis(){D.forEach(function(o){var m=mk[o.id];if(st[o.id]){if(!map.hasLayer(m))m.addTo(map)}else if(map.hasLayer(m))map.removeLayer(m)})}
+function restyle(){D.forEach(function(o){mk[o.id].setStyle(styleOf(o))});vis()}
+vis();
 var list=document.getElementById("list");
 function counts(){var n=0,m=0;D.forEach(function(o){if(st[o.id]==="si")n++;if(st[o.id]==="no")m++});document.getElementById("count").textContent=D.length+" opciones · "+n+" preseleccionadas · "+m+" descartadas · "+(D.length-n-m)+" sin decidir"}
 function render(){counts();
@@ -124,7 +126,7 @@ list.innerHTML=items.length?items.map(function(o){var s=st[o.id]||"";return '<ar
 '<textarea data-n="'+o.id+'" placeholder="Notas (p. ej. escrito al casero el 7 dic)" aria-label="Notas">'+esc(notes[o.id]||"")+'</textarea></article>'}).join(""):'<p class="note">'+(filt==="wa"?"Aún no hay opciones de grupos de WhatsApp.":"Nada en este filtro.")+'</p>'}
 function pick(id,fromMap){sel=id;var o=D.filter(function(x){return x.id===id})[0];
 if(fromMap){if(st[id]&&filt!=="todas"&&filt!==st[id]){}render();var c=document.getElementById("c-"+id);if(c)c.scrollIntoView({block:"nearest",behavior:"smooth"})}
-else{render();map.setView([o.lat,o.lon],Math.max(map.getZoom(),15));mk[id].openPopup()}}
+else{render();map.setView([o.lat,o.lon],Math.max(map.getZoom(),15));if(map.hasLayer(mk[id]))mk[id].openPopup()}}
 list.addEventListener("click",function(e){var b=e.target.closest("button[data-s]");if(b){var id=b.getAttribute("data-id"),v=b.getAttribute("data-s");if(st[id]===v)delete st[id];else st[id]=v;persist();restyle();render();return}var h=e.target.closest("[data-go]");if(h)pick(h.getAttribute("data-go"),false)});
 var nt;list.addEventListener("input",function(e){var t=e.target.closest("textarea[data-n]");if(!t)return;notes[t.getAttribute("data-n")]=t.value;clearTimeout(nt);nt=setTimeout(persist,600)});
 var fb=document.querySelectorAll(".filters button");Array.prototype.forEach.call(fb,function(b){b.onclick=function(){filt=b.getAttribute("data-f");Array.prototype.forEach.call(fb,function(x){x.setAttribute("aria-pressed",x===b)});render()}});
