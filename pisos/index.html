@@ -69,6 +69,7 @@ textarea{width:100%;font:14px "IBM Plex Sans",sans-serif;border:1px solid var(--
 <button data-f="si" aria-pressed="false">Preseleccionadas</button>
 <button data-f="pend" aria-pressed="true">Sin decidir</button>
 <button data-f="no" aria-pressed="false">Descartadas</button>
+<button data-f="wa" aria-pressed="false">Grupos de WhatsApp</button>
 </div>
 <div class="count" id="count"></div>
 <div class="list" id="list"></div>
@@ -204,13 +205,13 @@ function restyle(){D.forEach(function(o){mk[o.id].setStyle(styleOf(o))})}
 var list=document.getElementById("list");
 function counts(){var n=0,m=0;D.forEach(function(o){if(st[o.id]==="si")n++;if(st[o.id]==="no")m++});document.getElementById("count").textContent=D.length+" opciones · "+n+" preseleccionadas · "+m+" descartadas · "+(D.length-n-m)+" sin decidir"}
 function render(){counts();
-var items=D.filter(function(o){var s=st[o.id];return filt==="todas"||(filt==="si"&&s==="si")||(filt==="no"&&s==="no")||(filt==="pend"&&!s)});
+var items=D.filter(function(o){var s=st[o.id];return filt==="todas"||(filt==="si"&&s==="si")||(filt==="no"&&s==="no")||(filt==="pend"&&!s)||(filt==="wa"&&o.wa)});
 list.innerHTML=items.length?items.map(function(o){var s=st[o.id]||"";return '<article class="card st-'+s+(sel===o.id?" sel":"")+'" id="c-'+o.id+'">'+
-'<div class="top"><h3 data-go="'+o.id+'"><span class="dot" style="background:'+COL[o.c]+'"></span>'+esc(o.t)+'</h3>'+(o.r?'<span class="rank">Top '+o.r+'</span>':"")+(baOf(o)[0]==="?"?'<span class="disp dq">Baño por confirmar</span>':"")+(o.disp?'<span class="disp d'+(o.disp==="?"?"q":o.disp)+'">'+(o.disp==="si"?"Disponible":o.disp==="no"?"Sin plazas":"Preguntar")+'</span>':"")+'</div>'+
+'<div class="top"><h3 data-go="'+o.id+'"><span class="dot" style="background:'+COL[o.c]+'"></span>'+esc(o.t)+'</h3>'+(o.r?'<span class="rank">Top '+o.r+'</span>':"")+(o.wa?'<span class="disp dq">WhatsApp'+(o.grp?' · '+esc(o.grp):'')+'</span>':"")+(baOf(o)[0]==="?"?'<span class="disp dq">Baño por confirmar</span>':"")+(o.disp?'<span class="disp d'+(o.disp==="?"?"q":o.disp)+'">'+(o.disp==="si"?"Disponible":o.disp==="no"?"Sin plazas":"Preguntar")+'</span>':"")+'</div>'+
 '<div class="kv"><span>Precio/mes<b>'+esc(o.p)+'</b></span><span>Andando<b>'+esc(o.w)+' min'+(o.wm>40?'<span class="over">+40</span>':o.wm>25?'<span class="over">+25</span>':'')+'</b></span><span>Amueblado<b>'+esc(o.f)+'</b></span><span>Mín. estancia<b>'+esc(o.m)+'</b></span></div>'+
-'<div class="fm"><b>Compañeros de piso:</b> '+esc(fmOf(o))+'</div>'+'<div class="fm"><b>Baño:</b> '+esc(baOf(o)[1])+'</div>'+'<div class="note">'+(o.pn?esc(o.pn)+" · ":"")+"Desde: "+esc(o.from)+(o.n?" · "+esc(o.n):"")+(o.ap?" · Ubicación aproximada.":"")+(o.dn?" · Disponibilidad: "+esc(o.dn):"")+'</div>'+
+'<div class="fm"><b>Compañeros de piso:</b> '+esc(fmOf(o))+'</div>'+'<div class="fm"><b>Baño:</b> '+esc(baOf(o)[1])+'</div>'+'<div class="note">'+(o.pn?esc(o.pn)+" · ":"")+"Desde: "+esc(o.from)+(o.n?" · "+esc(o.n):"")+(o.ap?" · Ubicación aproximada.":"")+(o.dn?" · Disponibilidad: "+esc(o.dn):"")+(o.ct?" · Contacto: "+esc(o.ct):"")+'</div>'+
 '<div class="acts"><button class="si" data-s="si" data-id="'+o.id+'" aria-pressed="'+(s==="si")+'">Preseleccionar</button><button class="no" data-s="no" data-id="'+o.id+'" aria-pressed="'+(s==="no")+'">Descartar</button>'+(o.u?'<a href="'+esc(o.u)+'" target="_blank" rel="noopener">Ver anuncio</a>':"")+'</div>'+
-'<textarea data-n="'+o.id+'" placeholder="Notas (p. ej. escrito al casero el 7 dic)" aria-label="Notas">'+esc(notes[o.id]||"")+'</textarea></article>'}).join(""):'<p class="note">Nada en este filtro.</p>'}
+'<textarea data-n="'+o.id+'" placeholder="Notas (p. ej. escrito al casero el 7 dic)" aria-label="Notas">'+esc(notes[o.id]||"")+'</textarea></article>'}).join(""):'<p class="note">'+(filt==="wa"?"Aún no hay opciones de grupos de WhatsApp.":"Nada en este filtro.")+'</p>'}
 function pick(id,fromMap){sel=id;var o=D.filter(function(x){return x.id===id})[0];
 if(fromMap){if(st[id]&&filt!=="todas"&&filt!==st[id]){}render();var c=document.getElementById("c-"+id);if(c)c.scrollIntoView({block:"nearest",behavior:"smooth"})}
 else{render();map.setView([o.lat,o.lon],Math.max(map.getZoom(),15));mk[id].openPopup()}}
